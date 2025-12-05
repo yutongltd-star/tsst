@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投資專案管理系統</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #27ae60; /* 獲利綠 */
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: #333;
+        }
+
+        /* 頂部導航欄 */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        /* 主要內容區 */
+        .container {
+            max-width: 600px; /* 手機版型優化 */
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 總資產卡片 */
+        .summary-card {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .summary-title { font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px; }
+        .summary-amount { font-size: 2rem; font-weight: bold; margin: 0; }
+        
+        /* 專案列表 */
+        .project-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .project-card:active { transform: scale(0.98); }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .project-name { font-weight: bold; font-size: 1.1rem; color: var(--primary-color); }
+        .status-badge { 
+            background-color: #e8f5e9; color: var(--accent-color); 
+            padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .data-item label { display: block; font-size: 0.8rem; color: #7f8c8d; margin-bottom: 3px; }
+        .data-item span { display: block; font-size: 1rem; font-weight: 600; }
+        .profit-text { color: var(--accent-color); }
+
+        /* 底部導航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            padding-bottom: 20px; /* 適配 iPhone 底部 */
+        }
+        
+        .nav-item { color: #95a5a6; text-align: center; font-size: 0.8rem; text-decoration: none; }
+        .nav-item.active { color: var(--primary-color); }
+        .nav-item i { display: block; font-size: 1.2rem; margin-bottom: 2px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>投資組合總覽</h1>
+    </header>
+
+    <div class="container">
+        <div class="summary-card">
+            <div class="summary-title">總投入資金 (Total Investment)</div>
+            <p class="summary-amount" id="total-invested">NT$ 0</p>
+            <div style="margin-top: 15px; display: flex; justify-content: space-around;">
+                <div>
+                    <div class="summary-title">總獲利</div>
+                    <span style="font-weight:bold; color: #2ecc71;">+ <span id="total-profit">0</span></span>
+                </div>
+                <div>
+                    <div class="summary-title">本月收益</div>
+                    <span style="font-weight:bold;">+ <span id="monthly-profit">0</span></span>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="color: #34495e; margin-left: 5px;">專案列表</h3>
+        
+        <div id="project-list"></div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-chart-pie"></i>
+            資產
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-list"></i>
+            報表
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-user"></i>
+            會員
+        </a>
+    </div>
+
+    <script>
+        // --- 這是模擬的資料庫數據 ---
+        // 在真實版本中，這些數據會從您的後端資料庫抓取
+        const projects = [
+            {
+                id: 1,
+                name: "台北中山區老屋翻新案",
+                invested: 2000000, // 投入資金
+                currentProfit: 350000, // 目前總獲利
+                monthlyReturn: 25000, // 每月利潤
+                status: "進行中"
+            },
+            {
+                id: 2,
+                name: "高雄物流倉儲擴建",
+                invested: 1500000,
+                currentProfit: 120000,
+                monthlyReturn: 18000,
+                status: "進行中"
+            },
+            {
+                id: 3,
+                name: "AI 新創種子輪投資",
+                invested: 500000,
+                currentProfit: 0,
+                monthlyReturn: 0,
+                status: "鎖定中"
+            }
+        ];
+
+        // --- 格式化金額的工具 (加上千分位逗號) ---
+        function formatMoney(amount) {
+            return "NT$ " + amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // --- 渲染畫面 ---
+        function renderDashboard() {
+            const listContainer = document.getElementById('project-list');
+            let totalInv = 0;
+            let totalProf = 0;
+            let monthlyProf = 0;
+
+            projects.forEach(project => {
+                // 計算總數
+                totalInv += project.invested;
+                totalProf += project.currentProfit;
+                monthlyProf += project.monthlyReturn;
+
+                // 建立卡片 HTML
+                const cardHTML = `
+                    <div class="project-card">
+                        <div class="project-header">
+                            <span class="project-name">${project.name}</span>
+                            <span class="status-badge">${project.status}</span>
+                        </div>
+                        <div class="data-grid">
+                            <div class="data-item">
+                                <label>投入資金</label>
+                                <span>${formatMoney(project.invested)}</span>
+                            </div>
+                            <div class="data-item">
+                                <label>目前獲利</label>
+                                <span class="profit-text">+${formatMoney(project.currentProfit)}</span>
+                            </div>
+                            <div class="data-item" style="margin-top:10px;">
+                                <label>每月利潤</label>
+                                <span>${formatMoney(project.monthlyReturn)}</span>
+                            </div>
+                            <div class="data-item" style="margin-top:10px;">
+                                <label>投報率 (ROI)</label>
+                                <span>${((project.currentProfit / project.invested) * 100).toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                listContainer.innerHTML += cardHTML;
+            });
+
+            // 更新頂部總計
+            document.getElementById('total-invested').innerText = formatMoney(totalInv);
+            document.getElementById('total-profit').innerText = formatMoney(totalProf);
+            document.getElementById('monthly-profit').innerText = formatMoney(monthlyProf);
+        }
+
+        // 執行渲染
+        renderDashboard();
+    </script>
+</body>
+</html>
